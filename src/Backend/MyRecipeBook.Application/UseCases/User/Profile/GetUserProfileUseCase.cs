@@ -21,7 +21,7 @@ public class GetUserProfileUseCase : IGetUserProfileUseCase
         var loggedUser = await _loggedUser.Get();
 
         var response = loggedUser.Adapt<ResponseUserProfileJson>();
-        response.ProfilePictureUrl = _storageService.GetProfilePictureUrl(loggedUser) ?? string.Empty;
+        response.ProfilePictureUrl = loggedUser.HasImage ? _storageService.GetProfilePictureUrl(loggedUser) : string.Empty;
 
         return response;
     }

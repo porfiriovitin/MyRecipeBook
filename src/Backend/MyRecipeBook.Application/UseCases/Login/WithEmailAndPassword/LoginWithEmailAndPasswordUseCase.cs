@@ -38,7 +38,7 @@ public class LoginWithEmailAndPasswordUseCase : ILoginWithEmailAndPasswordUseCas
         return new ResponseRegisteredUserJson
         {
             Name = user.Name,
-            ProfilePictureUrl = _storageService.GetProfilePictureUrl(user) ?? string.Empty,
+            ProfilePictureUrl = user.HasImage ? _storageService.GetProfilePictureUrl(user) : string.Empty,
             Tokens = new ResponseTokensJson
             {
                 AccessToken = acessToken,
