@@ -40,10 +40,6 @@ public class RegisterRecipeUseCase : IRegisterRecipeUseCase
 
         var recipe = request.Adapt<Domain.Entities.Recipe>();
         recipe.UserId = _loggedUser.GetUserId();
-                
-        await _repository.AddAsync(recipe);
-
-        await _unitOfWork.Commit();
 
         if (recipeIlustration is not null)
         {
@@ -52,15 +48,22 @@ public class RegisterRecipeUseCase : IRegisterRecipeUseCase
             if (contentType.IsEmpty())
                 throw new ErrorOnValidationException([ResourceMessagesException.VALIDATION_ONLY_IMAGES_ACCEPTED]);
 
+            recipe.HasImage = true; 
+
             await _storageService.UploadIllustration(recipe, recipeIlustration, contentType);
         }
+
+        await _repository.AddAsync(recipe);
+
+        await _unitOfWork.Commit();
 
         _cache.RemoveRecent(_loggedUser.GetUserId());
 
         return new ResponseRegisteredRecipeJson
         {
             Id = recipe.Id,
-            Title = recipe.Title
+            Title = recipe.Title,
+            ImageUrl = recipe.HasImage ? _storageService.GetIllustrationUrl(recipe.UserId.Value, recipe.Id) : string.Empty
         };
     }
 

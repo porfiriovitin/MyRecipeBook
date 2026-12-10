@@ -23,7 +23,7 @@ public class IRecipeReadOnlyRepositoryBuilder
 
     public IRecipeReadOnlyRepositoryBuilder GetRecentRecipes(Guid userId, IEnumerable<Recipe> recipes)
     {
-        var recipesDto = recipes.Select(r => new RecipeSummaryDto(r.Id, r.Title)).ToList();
+        var recipesDto = recipes.Select(r => new RecipeSummaryDto(r.Id, r.Title, r.HasImage)).ToList();
 
         _mock.Setup(repository => repository.GetRecentRecipes(userId)).ReturnsAsync(recipesDto);
 
@@ -32,7 +32,7 @@ public class IRecipeReadOnlyRepositoryBuilder
 
     public IRecipeReadOnlyRepositoryBuilder FilterRecipes(Guid userId, IEnumerable<Recipe> recipes)
     {
-        var recipesDto = recipes.Select(r => new RecipeSummaryDto(r.Id, r.Title)).ToList();
+        var recipesDto = recipes.Select(r => new RecipeSummaryDto(r.Id, r.Title, r.HasImage)).ToList();
 
         _mock.Setup(repository => repository.FilterRecipes(userId, It.IsAny<RecipeFilterDto>())).ReturnsAsync(recipesDto);
 

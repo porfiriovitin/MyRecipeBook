@@ -37,12 +37,9 @@ public class AzureStorageService : IStorageService
       return GenerateReadUrl(user.Id, ProfilePictureContainerName, ProfilePictureExpirationInMinutes);
     }
 
-    public string GetIllustrationUrl(Recipe recipe)
+    public string GetIllustrationUrl(Guid userId, Guid recipeId)
     {
-        if (recipe.UserId is not Guid userId)
-            throw new ErrorOnValidationException(["Recipe has no user."]);
-
-        return GenerateReadUrl(recipe.UserId.Value, recipe.Id.ToString(), IllustrationExpirationInMinutes);
+        return GenerateReadUrl(userId, recipeId.ToString(), IllustrationExpirationInMinutes);
     }
 
     private async Task Upload(Guid userId, Stream file, string blobName, string contentType)

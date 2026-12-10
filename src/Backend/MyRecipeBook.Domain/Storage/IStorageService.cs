@@ -8,5 +8,5 @@ public interface IStorageService
     Task UploadIllustration(Recipe recipe, Stream file, string contentType);
 
     string GetProfilePictureUrl(User user);
-    string GetIllustrationUrl(Recipe recipe);
+    string GetIllustrationUrl(Guid userId, Guid recipeId);
 }

@@ -10,6 +10,10 @@ using Microsoft.Extensions.DependencyInjection;
 using MyRecipeBook.Domain.Security.PasswordHashing;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moq;
+using MyRecipeBook.Domain.Storage;
 
 namespace WebApi.Tests;
 
@@ -19,17 +23,25 @@ public class MyRecipeBookApplicationFactory : WebApplicationFactory<Program>, IA
 
     public string TOKEN_USER_NOT_FOUND_IN_DATABASE { get; private set; } = string.Empty;
 
+    internal Mock<IStorageService> Storage { get; } = new();
     private readonly PostgreSqlContainer _postgreSqlContainer;
 
     public MyRecipeBookApplicationFactory()
     {
         _postgreSqlContainer = new PostgreSqlBuilder("postgres:16").WithDatabase("postgres").Build();
+        Storage.Setup(item => item.GetIllustrationUrl(It.IsAny<Guid>(), It.IsAny<Guid>()))
+            .Returns((Guid userId, Guid recipeId) => $"https://storage.example/{userId}/{recipeId}");
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureServices(services => services.AddControllers(options =>
             options.Conventions.Add(new DisablePublicEndpointRateLimitingConvention())));
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IStorageService>();
+            services.AddSingleton(Storage.Object);
+        });
 
         builder.UseEnvironment("Tests").ConfigureAppConfiguration((_, configuration) =>
         {

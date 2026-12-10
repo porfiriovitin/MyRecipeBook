@@ -7,6 +7,7 @@ using MyRecipeBook.Application.UseCases.Recipe.Filter;
 using MyRecipeBook.Communication.Enums;
 using MyRecipeBook.Communication.Requests;
 using MyRecipeBook.Domain.Dtos;
+using MyRecipeBook.Domain.Storage;
 using Shouldly;
 
 namespace UseCases.Tests.Recipe.Filter;
@@ -18,14 +19,22 @@ public class FilterRecipesUseCaseTests
     {
         var (user, _) = UserBuilder.Build();
         var recipes = Enumerable.Range(1, 3).Select(_ => RecipeBuilder.Build(user.Id)).ToList();
+        var recipeWithImage = recipes[0];
+        recipeWithImage.HasImage = true;
+        const string imageUrl = "https://storage.example/recipe.jpg";
+        var storage = new Mock<IStorageService>();
+        storage.Setup(item => item.GetIllustrationUrl(user.Id, recipeWithImage.Id)).Returns(imageUrl);
         var request = RequestFilterRecipesJsonBuilder.Build();
         var repository = new IRecipeReadOnlyRepositoryBuilder().FilterRecipes(user.Id, recipes).Build();
-        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository);
+        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository, storage.Object);
 
         var result = await useCase.Execute(request);
 
         result.ShouldNotBeNull();
-        result.Recipes.Select(recipe => (recipe.Id, recipe.Title)).ShouldBe(recipes.Select(recipe => (recipe.Id, recipe.Title)));
+        result.Recipes.Select(recipe => (recipe.Id, recipe.Title, recipe.ImageUrl))
+            .ShouldBe(recipes.Select(recipe => (recipe.Id, recipe.Title, recipe.HasImage ? imageUrl : string.Empty)));
+        storage.Verify(item => item.GetIllustrationUrl(user.Id, recipeWithImage.Id), Times.Once);
+        storage.VerifyNoOtherCalls();
 
         Mock.Get(repository).Verify(item => item.FilterRecipes(user.Id, It.Is<RecipeFilterDto>(filter =>
             filter.SearchTerm == request.SearchTerm &&
@@ -43,7 +52,7 @@ public class FilterRecipesUseCaseTests
         var (user, _) = UserBuilder.Build();
         var recipe = RecipeBuilder.Build(user.Id);
         var repository = new IRecipeReadOnlyRepositoryBuilder().FilterRecipes(user.Id, [recipe]).Build();
-        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository);
+        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository, Mock.Of<IStorageService>());
 
         var result = await useCase.Execute(nullRequest ? null : new RequestFilterRecipesJson());
 
@@ -64,7 +73,7 @@ public class FilterRecipesUseCaseTests
         var (user, _) = UserBuilder.Build();
         var request = new RequestFilterRecipesJson { CookTime = cookTime };
         var repository = new IRecipeReadOnlyRepositoryBuilder().FilterRecipes(user.Id, []).Build();
-        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository);
+        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository, Mock.Of<IStorageService>());
 
         await useCase.Execute(request);
 
@@ -80,7 +89,7 @@ public class FilterRecipesUseCaseTests
         var (user, _) = UserBuilder.Build();
         var request = new RequestFilterRecipesJson { DishTypes = Enum.GetValues<DishType>().ToList() };
         var repository = new IRecipeReadOnlyRepositoryBuilder().FilterRecipes(user.Id, []).Build();
-        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository);
+        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository, Mock.Of<IStorageService>());
 
         await useCase.Execute(request);
 
@@ -96,7 +105,7 @@ public class FilterRecipesUseCaseTests
         var (user, _) = UserBuilder.Build();
         var request = RequestFilterRecipesJsonBuilder.Build();
         var repository = new IRecipeReadOnlyRepositoryBuilder().FilterRecipes(user.Id, []).Build();
-        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository);
+        var useCase = new FilterRecipesUseCase(ILoggedUserBuilder.Build(user), repository, Mock.Of<IStorageService>());
 
         var result = await useCase.Execute(request);
 
