@@ -4,6 +4,7 @@ using MyRecipeBook.Application.UseCases.Login.WithEmailAndPassword;
 using MyRecipeBook.Application.UseCases.PasswordRecovery.RequestCode;
 using MyRecipeBook.Application.UseCases.PasswordRecovery.ResetPassword;
 using MyRecipeBook.Application.UseCases.Recipe;
+using MyRecipeBook.Application.UseCases.Recipe.ChangeIllustration;
 using MyRecipeBook.Application.UseCases.Recipe.Delete;
 using MyRecipeBook.Application.UseCases.Recipe.DeletebyId;
 using MyRecipeBook.Application.UseCases.Recipe.Filter;
@@ -44,5 +45,6 @@ public static class DependencyInjectionExtension
         services.AddScoped<IPasswordRecoveryCodeUseCase, PasswordRecoveryCodeUseCase>();
         services.AddScoped<IResetPasswordUseCase, ResetPasswordUseCase>();
         services.AddScoped<IChangeProfilePictureUseCase, ChangeProfilePictureUseCase>();
+        services.AddScoped<IChangeIllustrationUseCase, ChangeIllustrationUseCase>();
     }
 }

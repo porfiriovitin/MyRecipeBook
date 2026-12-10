@@ -49,6 +49,14 @@ public abstract class BaseIntegrationTest : IClassFixture<MyRecipeBookApplicatio
         return await _httpClient.PutAsJsonAsync(requestUri, request);
     }
 
+    protected async Task<HttpResponseMessage> PutForm(string requestUri, MultipartFormDataContent request, string token, string culture = "pt-BR")
+    {
+        ChangeRequestCulture(culture);
+        AuthorizeRequest(token);
+
+        return await _httpClient.PutAsync(requestUri, request);
+    }
+
     protected async Task<HttpResponseMessage> Get(string requestUri, string token, string culture = "pt-BR")
     {
         ChangeRequestCulture(culture);

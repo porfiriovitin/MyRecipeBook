@@ -9,6 +9,7 @@ using MyRecipeBook.Application.UseCases.Recipe.GetById;
 using MyRecipeBook.Application.UseCases.Recipe.Recent;
 using MyRecipeBook.Application.UseCases.Recipe.Register;
 using MyRecipeBook.Application.UseCases.Recipe.UpdatebyId;
+using MyRecipeBook.Application.UseCases.Recipe.ChangeIllustration;
 
 namespace MyRecipeBook.API.Controllers;
 
@@ -68,6 +69,19 @@ public class RecipeController : ControllerBase
 
         return StatusCode(StatusCodes.Status204NoContent);
     }
+
+    [HttpPut("{id}/illustration")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(PayloadResponse<object>), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(PayloadResponse<object>), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangeIllustration([FromRoute(Name = "id")] Guid recipeId, [FromServices] IChangeIllustrationUseCase useCase, IFormFile recipeIllustration)
+    {
+        await useCase.Execute(recipeId, recipeIllustration.OpenReadStream());
+
+        return StatusCode(StatusCodes.Status204NoContent);
+    }
+
+
 
     [HttpGet("recent")]
     [ProducesResponseType(typeof(PayloadResponse<ResponseRecipesJson>), StatusCodes.Status200OK)]
