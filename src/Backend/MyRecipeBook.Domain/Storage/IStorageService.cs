@@ -9,4 +9,7 @@ public interface IStorageService
 
     string GetProfilePictureUrl(User user);
     string GetIllustrationUrl(Guid userId, Guid recipeId);
+
+    Task DeleteUserFiles(User user);
+    Task DeleteRecipeIllustration(Guid userId, Guid recipeId);
 }
